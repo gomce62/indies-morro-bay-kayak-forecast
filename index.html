@@ -3073,7 +3073,7 @@
 
         function isFamilySafeAiLine(text) {
             if (!text || typeof text !== 'string') return false;
-            const blocked = /\b(chris|chris's|wetsuit|flirt|flirty|sexy|hot|date|dating|boyfriend|girlfriend|bikini|swimsuit|lingerie|wine|beer|cocktail|booze|drunk|hangover|babe|honey|darling|kiss|romance|romantic|seductive)\b/i;
+            const blocked = /\b(chris|chris's|wetsuit|flirt|flirty|sexy|date|dating|boyfriend|girlfriend|bikini|swimsuit|lingerie|wine|beer|cocktail|booze|drunk|hangover|babe|honey|darling|kiss|romance|romantic|seductive|looking\s+hot|hot\s+body|hot\s+guy|hot\s+girl)\b/i;
             if (blocked.test(text)) return false;
             if (/after\s+you\s+get\s+out\s+of\s+the\s+water/i.test(text)) return false;
             return true;
@@ -3082,7 +3082,7 @@
         async function fetchIndieDynamicLines(ctx) {
             if (!INDIE_AI_ENABLED) return null;
             const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 11000);
+            const timer = setTimeout(() => controller.abort(), 15000);
             try {
                 const setting = ctx.isAfterDark
                     ? 'reporting live from our Morro Bay studio (too dark to kayak now)'
