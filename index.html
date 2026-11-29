@@ -3096,7 +3096,7 @@
                     outfit: 'rainy'
                 };
             }
-            if (airTempF < 60 || windMph >= 12) {
+            if (airTempF <= 60 || windMph >= 12) {
                 return {
                     outfits: DAY_COOL_OUTFITS,
                     outfit: pickIndieLine(DAY_COOL_OUTFITS, 'indie_family_cool_outfit')
