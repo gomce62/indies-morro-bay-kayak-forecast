@@ -3088,11 +3088,11 @@
                     ? 'reporting live from our Morro Bay studio (too dark to kayak now)'
                     : (ctx.isRaining
                         ? 'reporting in the rain by Morro Bay (staying dry ashore today)'
-                        : 'reporting live from Morro Bay shore for kayakers and paddlers');
+                        : 'reporting live from Morro Bay shore for kayakers');
                 const prompt = [
                     'Return ONLY valid JSON with keys: intro, midQuip, quip, closing.',
                     'Persona: Indie, an upbeat, charismatic, fun TV weather presenter.',
-                    'Strict rules: 100% family-friendly (G-rated for all ages). Zero flirty or suggestive remarks. Never mention Chris or wetsuits.',
+                    'Strict rules: 100% family-friendly (G-rated for all ages). Zero flirty or suggestive remarks. Never mention Chris or wetsuits. Address the audience as "kayakers" (never "paddlers").',
                     `Greeting: "${ctx.timeGreeting}". Setting: ${setting}.`,
                     `Conditions: ${ctx.airTemp}, ${ctx.skyCondition}, winds ${ctx.windNow}, water ${ctx.waterTemp}, tide ${ctx.tideDirection}, best launch ${ctx.recommendedSite}.`,
                     'intro: 1-2 cheerful sentences that MUST include "I\'m Indie, your Morro Bay Alta Court weather girl".',
@@ -3235,11 +3235,11 @@
                 : (activeRain.isRaining
                     ? [
                         `${timeGreeting}, everyone! I'm Indie, your Morro Bay Alta Court weather girl, keeping an umbrella handy by the bay.`,
-                        `${timeGreeting}, paddlers! I'm Indie, your Morro Bay Alta Court weather girl, with a rainy-day check on the estuary.`
+                        `${timeGreeting}, kayakers! I'm Indie, your Morro Bay Alta Court weather girl, with a rainy-day check on the estuary.`
                     ]
                     : [
                         `${timeGreeting}, Morro Bay! I'm Indie, your Morro Bay Alta Court weather girl, live from the water's edge.`,
-                        `${timeGreeting}, paddlers of all ages! I'm Indie, your Morro Bay Alta Court weather girl, with today's bay briefing.`
+                        `${timeGreeting}, kayakers! I'm Indie, your Morro Bay Alta Court weather girl, with today's bay briefing.`
                     ]);
 
             const introLine = (aiLines && aiLines.intro) || pickIndieLine(intros, 'indie_family_intro');
@@ -3316,7 +3316,7 @@
                         ? [
                             `It's a crisp morning on the bay—pack an extra fleece and a thermos of warm coffee or hot cocoa for the crew!`,
                             `Pro tip from the dock: even the harbor seals look chilly today, so layer up with a windbreaker before you launch!`,
-                            `Chilly air, happy paddlers! A warm fleece and a splash-proof jacket will keep kayakers smiling all loop long.`
+                            `Chilly air, happy kayakers! A warm fleece and a splash-proof jacket will keep you smiling all loop long.`
                         ]
                         : [
                             `Keep an eye out for sea otters floating like tiny furry potatoes—just remember to wave from 50 feet away!`,
