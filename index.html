@@ -3069,7 +3069,7 @@
         let indiePresenterInstance = null;
         let indieLastAiLines = null;
 
-        const INDIE_AI_PROXY_URL = 'https://script.google.com/macros/s/AKfycbxwn4AaHf1mrh0v8pN-R8f9IMjKnUyllZdu5f2FA_rqus8Y82oKjkebH-k_tpZi6htg/exec';
+        const INDIE_AI_ENABLED = true;
 
         function isFamilySafeAiLine(text) {
             if (!text || typeof text !== 'string') return false;
@@ -3080,22 +3080,34 @@
         }
 
         async function fetchIndieDynamicLines(ctx) {
-            if (!INDIE_AI_PROXY_URL) return null;
+            if (!INDIE_AI_ENABLED) return null;
             const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 9000);
+            const timer = setTimeout(() => controller.abort(), 11000);
             try {
-                const payload = encodeURIComponent(JSON.stringify({
-                    ...ctx,
-                    audience: 'family',
-                    familyFriendly: true,
-                    noFlirt: true,
-                    tagline: "I'm Indie, your Morro Bay Alta Court weather girl",
-                    nonce: Math.random().toString(36).slice(2)
-                }));
-                const res = await fetch(`${INDIE_AI_PROXY_URL}?payload=${payload}`, { signal: controller.signal });
+                const setting = ctx.isAfterDark
+                    ? 'reporting live from the indoor night studio in Morro Bay (too dark to kayak now)'
+                    : (ctx.isRaining
+                        ? 'reporting in the rain by Morro Bay (staying dry ashore today)'
+                        : 'reporting live from Morro Bay shore for families, kids, parents, and grandparents');
+                const prompt = [
+                    'Return ONLY valid JSON with keys: intro, quip, closing.',
+                    'Persona: Indie, an upbeat, charismatic, fun TV weather presenter.',
+                    'Strict rules: 100% family-friendly (G-rated for kids, parents, grandparents). Zero flirty or suggestive remarks. Never mention Chris or wetsuits.',
+                    `Greeting: "${ctx.timeGreeting}". Setting: ${setting}.`,
+                    `Conditions: ${ctx.airTemp}, ${ctx.skyCondition}, winds ${ctx.windNow}, water ${ctx.waterTemp}, tide ${ctx.tideDirection}, best launch ${ctx.recommendedSite}.`,
+                    'intro: 1-2 cheerful sentences that MUST include "I\'m Indie, your Morro Bay Alta Court weather girl".',
+                    'quip: 1 short lighthearted, clean joke or tip (e.g., sea otters, pelicans, morning coffee/hot cocoa, packing an extra fleece).',
+                    'closing: 1 warm, encouraging all-ages paddling sign-off.'
+                ].join(' ');
+                const seed = Math.floor(Math.random() * 1000000);
+                const url = `https://text.pollinations.ai/${encodeURIComponent(prompt)}?json=true&seed=${seed}`;
+                const res = await fetch(url, { signal: controller.signal });
                 if (!res.ok) return null;
-                const data = await res.json();
-                if (!data || !data.ok) return null;
+                const rawText = await res.text();
+                const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+                if (!jsonMatch) return null;
+                const data = JSON.parse(jsonMatch[0]);
+                if (!data || typeof data !== 'object') return null;
                 const clean = {};
                 if (isFamilySafeAiLine(data.intro)) clean.intro = data.intro.trim();
                 if (isFamilySafeAiLine(data.quip)) clean.quip = data.quip.trim();
@@ -3528,10 +3540,10 @@
             indieLastAiLines = null;
             syncIndiePresenter();
             syncVoiceSelectOptions();
-            setIndieSourceBadge(INDIE_AI_PROXY_URL ? 'loading' : 'fallback');
+            setIndieSourceBadge(INDIE_AI_ENABLED ? 'loading' : 'fallback');
             modal.classList.remove('hidden');
 
-            if (INDIE_AI_PROXY_URL) {
+            if (INDIE_AI_ENABLED) {
                 const pill = document.getElementById('indie-status-pill');
                 if (pill) pill.textContent = 'Writing...';
                 const activeDayIdx = getActiveDayIndex();
