@@ -3090,12 +3090,13 @@
                         ? 'reporting in the rain by Morro Bay (staying dry ashore today)'
                         : 'reporting live from Morro Bay shore for kayakers and paddlers');
                 const prompt = [
-                    'Return ONLY valid JSON with keys: intro, quip, closing.',
+                    'Return ONLY valid JSON with keys: intro, midQuip, quip, closing.',
                     'Persona: Indie, an upbeat, charismatic, fun TV weather presenter.',
                     'Strict rules: 100% family-friendly (G-rated for all ages). Zero flirty or suggestive remarks. Never mention Chris or wetsuits.',
                     `Greeting: "${ctx.timeGreeting}". Setting: ${setting}.`,
                     `Conditions: ${ctx.airTemp}, ${ctx.skyCondition}, winds ${ctx.windNow}, water ${ctx.waterTemp}, tide ${ctx.tideDirection}, best launch ${ctx.recommendedSite}.`,
                     'intro: 1-2 cheerful sentences that MUST include "I\'m Indie, your Morro Bay Alta Court weather girl".',
+                    'midQuip: 1 quick, funny, clean one-liner reacting to the bay water temp, wind, or tide (for the middle of the forecast).',
                     'quip: 1 short lighthearted, clean joke or tip (e.g., sea otters, pelicans, morning coffee/hot cocoa, packing an extra fleece).',
                     'closing: 1 warm, encouraging paddling sign-off for kayakers.'
                 ].join(' ');
@@ -3110,6 +3111,7 @@
                 if (!data || typeof data !== 'object') return null;
                 const clean = {};
                 if (isFamilySafeAiLine(data.intro)) clean.intro = data.intro.trim();
+                if (isFamilySafeAiLine(data.midQuip)) clean.midQuip = data.midQuip.trim();
                 if (isFamilySafeAiLine(data.quip)) clean.quip = data.quip.trim();
                 if (isFamilySafeAiLine(data.closing)) clean.closing = data.closing.trim();
                 if (!clean.intro && !clean.closing) return null;
@@ -3331,7 +3333,30 @@
             ];
             const closingLine = (aiLines && aiLines.closing) || pickIndieLine(closings, 'indie_family_close');
 
-            return `${introLine} ${weatherSummary} ${windowPhrase} ${quipLine} ${closingLine}`.replace(/\s+/g, ' ').trim();
+            const midHumorQuips = isAfterDark
+                ? [
+                    `At ${waterTemp}, even the harbor seals are voting for a warm blanket over a midnight swim.`,
+                    `With the tide ${isCurrentTideRising ? 'coming in' : 'heading out'} under the stars, the bay is basically putting itself to bed.`
+                ]
+                : (activeRain.isRaining
+                    ? [
+                        `Only the seagulls think ${airTemp} and rain is prime patio weather!`,
+                        `The fish don't mind getting wet, of course, since they were already in the bay anyway.`
+                    ]
+                    : (activeWindMph >= 12
+                        ? [
+                            `With winds at ${windNow}, your kayak paddle doubles as an upper-body gym membership today!`,
+                            `That bay breeze is definitely strong enough to rearrange a hat—so cinch down that chin strap!`
+                        ]
+                        : [
+                            `At ${waterTemp}, the bay water is brisk enough to wake up your toes faster than an espresso!`,
+                            `Conditions are so calm that even the pelicans are cruising in cruise-control today.`,
+                            `With water around ${waterTemp}, let's just say you'll appreciate keeping the water on the outside of your kayak!`
+                        ]));
+
+            const midQuipLine = (aiLines && aiLines.midQuip) || pickIndieLine(midHumorQuips, 'indie_family_mid_quip');
+
+            return `${introLine} ${weatherSummary} ${midQuipLine} ${windowPhrase} ${quipLine} ${closingLine}`.replace(/\s+/g, ' ').trim();
         }
 
         function updateTopBarStatus(isSpeaking) {
