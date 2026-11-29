@@ -3088,16 +3088,16 @@
                     ? 'reporting live from our Morro Bay studio (too dark to kayak now)'
                     : (ctx.isRaining
                         ? 'reporting in the rain by Morro Bay (staying dry ashore today)'
-                        : 'reporting live from Morro Bay shore for families, kids, parents, and grandparents');
+                        : 'reporting live from Morro Bay shore for kayakers and paddlers');
                 const prompt = [
                     'Return ONLY valid JSON with keys: intro, quip, closing.',
                     'Persona: Indie, an upbeat, charismatic, fun TV weather presenter.',
-                    'Strict rules: 100% family-friendly (G-rated for kids, parents, grandparents). Zero flirty or suggestive remarks. Never mention Chris or wetsuits.',
+                    'Strict rules: 100% family-friendly (G-rated for all ages). Zero flirty or suggestive remarks. Never mention Chris or wetsuits.',
                     `Greeting: "${ctx.timeGreeting}". Setting: ${setting}.`,
                     `Conditions: ${ctx.airTemp}, ${ctx.skyCondition}, winds ${ctx.windNow}, water ${ctx.waterTemp}, tide ${ctx.tideDirection}, best launch ${ctx.recommendedSite}.`,
                     'intro: 1-2 cheerful sentences that MUST include "I\'m Indie, your Morro Bay Alta Court weather girl".',
                     'quip: 1 short lighthearted, clean joke or tip (e.g., sea otters, pelicans, morning coffee/hot cocoa, packing an extra fleece).',
-                    'closing: 1 warm, encouraging all-ages paddling sign-off.'
+                    'closing: 1 warm, encouraging paddling sign-off for kayakers.'
                 ].join(' ');
                 const seed = Math.floor(Math.random() * 1000000);
                 const url = `https://text.pollinations.ai/${encodeURIComponent(prompt)}?json=true&seed=${seed}`;
@@ -3227,7 +3227,7 @@
 
             const intros = isAfterDark
                 ? [
-                    `${timeGreeting}, Morro Bay families! I'm Indie, your Morro Bay Alta Court weather girl, reporting live from our Morro Bay studio.`,
+                    `${timeGreeting}, Morro Bay kayakers! I'm Indie, your Morro Bay Alta Court weather girl, reporting live from our Morro Bay studio.`,
                     `${timeGreeting}, coastal explorers! I'm Indie, your Morro Bay Alta Court weather girl, checking in live from our Morro Bay studio.`
                 ]
                 : (activeRain.isRaining
@@ -3267,7 +3267,7 @@
                     ? 'later this morning'
                     : (nextWindow.dayIdx === 1 ? 'tomorrow' : `on ${nextWindow.dayObj.day}`);
                 if (nextSiteKey === 'coleman') {
-                    windowPhrase = `Since it's ${liveTide.isBeforeSunrise ? 'before sunrise' : 'after dark'}, it's best to keep the kayaks parked for now. Your next family-friendly launch window is ${nextDayLabel} at ${formatMinutesToTime(nextWindow.startMins)} from Coleman Park when the tide will be going out.`;
+                    windowPhrase = `Since it's ${liveTide.isBeforeSunrise ? 'before sunrise' : 'after dark'}, it's best to keep the kayaks parked for now. Your next great launch window is ${nextDayLabel} at ${formatMinutesToTime(nextWindow.startMins)} from Coleman Park when the tide will be going out.`;
                 } else {
                     windowPhrase = `Since it's ${liveTide.isBeforeSunrise ? 'before sunrise' : 'after dark'}, it's best to keep the kayaks parked for now. Your next great launch window is ${nextDayLabel} at ${formatMinutesToTime(nextWindow.startMins)} from the State Park Launch Ramp or Public Launch Ramp when the tide comes in.`;
                 }
@@ -3285,7 +3285,7 @@
                     ? ` With ${Math.round(activeWindMph)} mile per hour winds and ${activeWaveFt.toFixed(1)} foot entrance waves, stick to the sheltered back bay and steer clear of the harbor mouth.`
                     : '';
                 const departRec = isCurrentTideRising
-                    ? `With the tide rising, the easiest family launch ${simState.enabled ? 'then' : 'right now'} is the State Park Launch Ramp, or the Public Launch Ramp on the Embarcadero for a shorter loop, so the incoming tide helps carry you back before the ${sun.sunsetStr} sunset.`
+                    ? `With the tide rising, the easiest place for kayakers to launch ${simState.enabled ? 'then' : 'right now'} is the State Park Launch Ramp, or the Public Launch Ramp on the Embarcadero for a shorter loop, so the incoming tide helps carry you back before the ${sun.sunsetStr} sunset.`
                     : `With the tide going out, Coleman Park is your top spot ${simState.enabled ? 'then' : 'right now'} so the outgoing current gives you a smooth ride back before the ${sun.sunsetStr} sunset.`;
 
                 let timingFollowup = '';
@@ -3314,7 +3314,7 @@
                         ? [
                             `It's a crisp morning on the bay—pack an extra fleece and a thermos of warm coffee or hot cocoa for the crew!`,
                             `Pro tip from the dock: even the harbor seals look chilly today, so layer up with a windbreaker before you launch!`,
-                            `Chilly air, happy paddlers! A warm fleece and a splash-proof jacket will keep kids and grandparents smiling all loop long.`
+                            `Chilly air, happy paddlers! A warm fleece and a splash-proof jacket will keep kayakers smiling all loop long.`
                         ]
                         : [
                             `Keep an eye out for sea otters floating like tiny furry potatoes—just remember to wave from 50 feet away!`,
@@ -3326,8 +3326,8 @@
 
             const closings = [
                 `Have a wonderful, safe time on Morro Bay!`,
-                `Paddle smart, wear your life jacket, and enjoy the bay together!`,
-                `From kids to grandparents, wishing your whole crew smooth water and big smiles!`
+                `Paddle smart, wear your life jacket, and enjoy the bay!`,
+                `Wishing all kayakers smooth water and big smiles out on Morro Bay!`
             ];
             const closingLine = (aiLines && aiLines.closing) || pickIndieLine(closings, 'indie_family_close');
 
