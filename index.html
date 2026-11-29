@@ -3051,7 +3051,7 @@
     </script>
 
     <script type="module">
-        import { createIndiePresenter } from 'https://gomce62.github.io/indie-avatar/src/indie-presenter.js';
+        import { createIndiePresenter, OUTFITS } from 'https://gomce62.github.io/indie-avatar/src/indie-presenter.js';
 
         const NIGHT_STUDIO_OUTFITS = ['studio_coral', 'studio_cream', 'night_teal'];
         const DAY_COOL_OUTFITS = ['cozy', 'cool_fleece', 'cool_cardi'];
@@ -3262,20 +3262,6 @@
             return `${introLine} ${weatherSummary} ${windowPhrase} ${quipLine} ${closingLine}`.replace(/\s+/g, ' ').trim();
         }
 
-        const OUTFIT_LABELS = {
-            studio_coral: 'Coral Sheath Dress',
-            studio_teal: 'Teal Wrap Midi',
-            studio_cream: 'Sweater & Pencil Skirt',
-            night_teal: 'Coastal Teal Wrap',
-            rashguard: 'Surf Rashguard',
-            cozy: 'Cozy Knit',
-            cool_fleece: 'Teal Quarter-Zip',
-            cool_cardi: 'Coastal Cardigan',
-            skort: 'Skort & Knit',
-            shorts: 'Sport Shorts',
-            rainy: 'Rainy Day'
-        };
-
         function updateTopBarStatus(isSpeaking) {
             const dot = document.getElementById('indie-onair-dot');
             const pill = document.getElementById('indie-status-pill');
@@ -3301,7 +3287,7 @@
         function updateOutfitLabel(outfitKey) {
             const label = document.getElementById('indie-outfit-label');
             if (label) {
-                label.textContent = OUTFIT_LABELS[outfitKey] || outfitKey;
+                label.textContent = OUTFITS[outfitKey]?.label || outfitKey;
             }
         }
 
