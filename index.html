@@ -3113,7 +3113,7 @@
                 const hasWeatherNumbers = (s) => /\b\d+(\.\d+)?\s*(degrees|°|mph|miles per hour)\b/i.test(s);
                 const hasSiteOrTide = (s) => /\b(state park|public launch|coleman park|rising tide|outgoing tide|tide is)\b/i.test(s);
                 if (isFamilySafeAiLine(data.intro) && /\bIndie\b/i.test(data.intro) && !hasWeatherNumbers(data.intro)) {
-                    clean.intro = data.intro.trim();
+                    clean.intro = data.intro.trim().replace(/^(Good (?:morning|afternoon|evening)),\s+/i, '$1 ');
                 }
                 if (isFamilySafeAiLine(data.midQuip) && !hasWeatherNumbers(data.midQuip) && !hasSiteOrTide(data.midQuip)) {
                     clean.midQuip = data.midQuip.trim();
@@ -3243,17 +3243,17 @@
 
             const intros = isAfterDark
                 ? [
-                    `${timeGreeting}, Morro Bay kayakers! I'm Indie, your Morro Bay Alta Court weather girl, reporting live from our Morro Bay studio.`,
-                    `${timeGreeting}, coastal explorers! I'm Indie, your Morro Bay Alta Court weather girl, checking in live from our Morro Bay studio.`
+                    `${timeGreeting} Morro Bay kayakers! I'm Indie, your Morro Bay Alta Court weather girl, reporting live from our Morro Bay studio.`,
+                    `${timeGreeting} coastal explorers! I'm Indie, your Morro Bay Alta Court weather girl, checking in live from our Morro Bay studio.`
                 ]
                 : (activeRain.isRaining
                     ? [
-                        `${timeGreeting}, everyone! I'm Indie, your Morro Bay Alta Court weather girl, keeping an umbrella handy by the bay.`,
-                        `${timeGreeting}, kayakers! I'm Indie, your Morro Bay Alta Court weather girl, with a rainy-day check on the estuary.`
+                        `${timeGreeting} everyone! I'm Indie, your Morro Bay Alta Court weather girl, keeping an umbrella handy by the bay.`,
+                        `${timeGreeting} kayakers! I'm Indie, your Morro Bay Alta Court weather girl, with a rainy-day check on the estuary.`
                     ]
                     : [
-                        `${timeGreeting}, Morro Bay! I'm Indie, your Morro Bay Alta Court weather girl, live from the water's edge.`,
-                        `${timeGreeting}, kayakers! I'm Indie, your Morro Bay Alta Court weather girl, with today's bay briefing.`
+                        `${timeGreeting} Morro Bay! I'm Indie, your Morro Bay Alta Court weather girl, live from the water's edge.`,
+                        `${timeGreeting} kayakers! I'm Indie, your Morro Bay Alta Court weather girl, with today's bay briefing.`
                     ]);
 
             const introLine = (aiLines && aiLines.intro) || pickIndieLine(intros, 'indie_family_intro');
