@@ -3104,8 +3104,9 @@
                 .replace(/\s*[–—-]\s*/g, ' to ')
                 .replace(/\bNow\b/g, 'now');
 
-            const isAfterDark = todayPlan.isAfterDarkToday || !liveTide.isDaylight;
             const sun = getMorroBaySunTimes(today.dateObj || new Date());
+            const isAfterDark = nowMins < sun.sunriseMins - 15 || nowMins >= sun.sunsetMins;
+            const isTooLateToLaunch = todayPlan.isAfterDarkToday || !liveTide.isDaylight;
             const spokenWindow = formatSpokenWindow(todayPlan.windowText);
             const isHighWindOrWaves = activeWindMph >= 15 || activeWaveFt >= 6;
 
@@ -3144,16 +3145,19 @@
             const nextDayObj = forecastDays[Math.min(forecastDays.length - 1, activeDayIdx + 1)];
             const nextDaySpoken = activeDayIdx === 0 ? 'tomorrow' : (nextDayObj ? `on ${nextDayObj.day}` : 'the next day');
 
-            if (isAfterDark) {
+            if (isAfterDark || isTooLateToLaunch) {
                 const nextWindow = findNextDryDaylightWindow(activeDayIdx, nowMins, 'statepark');
                 const nextSiteKey = nextWindow.preferredSite || 'statepark';
                 const nextDayLabel = nextWindow.dayIdx === activeDayIdx
                     ? 'later this morning'
                     : (nextWindow.dayIdx === 1 ? 'tomorrow' : `on ${nextWindow.dayObj.day}`);
+                const reasonPhrase = isAfterDark
+                    ? (liveTide.isBeforeSunrise ? 'before sunrise' : 'after dark')
+                    : `getting too close to the ${sun.sunsetStr} sunset for a full loop`;
                 if (nextSiteKey === 'coleman') {
-                    windowPhrase = `Since it's ${liveTide.isBeforeSunrise ? 'before sunrise' : 'after dark'}, it's best to keep the kayaks parked for now. Your next family-friendly launch window is ${nextDayLabel} at ${formatMinutesToTime(nextWindow.startMins)} from Coleman Park when the tide will be going out.`;
+                    windowPhrase = `Since it's ${reasonPhrase}, it's best to keep the kayaks parked for now. Your next family-friendly launch window is ${nextDayLabel} at ${formatMinutesToTime(nextWindow.startMins)} from Coleman Park when the tide will be going out.`;
                 } else {
-                    windowPhrase = `Since it's ${liveTide.isBeforeSunrise ? 'before sunrise' : 'after dark'}, it's best to keep the kayaks parked for now. Your next great launch window is ${nextDayLabel} at ${formatMinutesToTime(nextWindow.startMins)} from the State Park Launch Ramp or Public Launch Ramp when the tide comes in.`;
+                    windowPhrase = `Since it's ${reasonPhrase}, it's best to keep the kayaks parked for now. Your next great launch window is ${nextDayLabel} at ${formatMinutesToTime(nextWindow.startMins)} from the State Park Launch Ramp or Public Launch Ramp when the tide comes in.`;
                 }
             } else if (activeRain.isRaining) {
                 const nextDry = findNextDryDaylightWindow(activeDayIdx, nowMins, 'statepark');
@@ -3280,7 +3284,9 @@
             const rawAirTempText = document.getElementById('telemetry-airtemp')?.innerText || `${today.high}°F`;
             const airTempF = Math.round(parseFloat(rawAirTempText) || today.high || 64);
             const waterTempF = Math.round(parseFloat(getActiveWaterTempStr()) || 59);
-            const isNight = !liveTide.isDaylight;
+            const sun = getMorroBaySunTimes(today.dateObj || new Date());
+            const nowMins = getActiveMinutesOfDay();
+            const isNight = nowMins < sun.sunriseMins - 15 || nowMins >= sun.sunsetMins;
 
             const outfit = pickFamilyIndieOutfit({
                 isNight,
