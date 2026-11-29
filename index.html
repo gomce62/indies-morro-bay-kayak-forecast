@@ -3463,7 +3463,7 @@
             return indiePresenterInstance;
         }
 
-        function syncIndiePresenter() {
+        function syncIndiePresenter({ keepOutfit = false } = {}) {
             const presenter = ensureIndiePresenter();
             const activeDayIdx = getActiveDayIndex();
             const today = forecastDays[activeDayIdx] || forecastDays[0];
@@ -3475,12 +3475,17 @@
             const waterTempF = Math.round(parseFloat(getActiveWaterTempStr()) || 59);
             const isNight = !liveTide.isDaylight;
 
-            const { outfits, outfit } = pickFamilyIndieOutfit({
+            const picked = pickFamilyIndieOutfit({
                 isNight,
                 isRaining: activeRain.isRaining,
                 airTempF,
                 windMph: activeWindMph
             });
+            const currentOutfit = presenter._getActiveOutfitKey?.();
+            const outfits = picked.outfits;
+            const outfit = (keepOutfit && currentOutfit && outfits.includes(currentOutfit))
+                ? currentOutfit
+                : picked.outfit;
 
             const script = buildFamilyBriefingScript(indieLastAiLines);
             const simBadge = document.getElementById('indie-sim-badge');
@@ -3592,7 +3597,7 @@
                 });
                 if (aiLines) {
                     indieLastAiLines = aiLines;
-                    syncIndiePresenter();
+                    syncIndiePresenter({ keepOutfit: true });
                     setIndieSourceBadge('ai');
                 } else {
                     setIndieSourceBadge('fallback', 'AI unavailable or filtered — using built-in family-friendly lines');
