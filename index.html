@@ -734,19 +734,45 @@
 
     <!-- Indie Broadcast Presenter Modal (<indie-presenter> from indie-avatar) -->
     <div id="indie-modal" role="dialog" aria-modal="true" aria-label="Indie's Family Kayak Forecast Briefing" onclick="if (event.target === this) closeIndieBriefing()" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-sm">
-        <div class="w-full max-w-xl bg-slate-900/95 border border-teal-500/30 rounded-3xl shadow-2xl shadow-teal-500/15 overflow-hidden flex flex-col max-h-[94vh]">
-            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-950/70">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-2.5 h-2.5 rounded-full bg-teal-400 animate-pulse shrink-0"></span>
-                    <span class="text-sm font-bold text-white tracking-wide truncate">Indie &bull; Morro Bay Kayak Desk</span>
+        <aside class="w-full max-w-[920px] max-h-[calc(100vh-1rem)] overflow-y-auto bg-slate-900/95 backdrop-blur-xl border-2 border-teal-500/60 rounded-2xl shadow-2xl shadow-black/80">
+            <!-- Top Broadcast Bar -->
+            <div class="flex items-center justify-between px-4 py-3 bg-slate-950/90 border-b border-slate-800">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <span id="indie-onair-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                    <span id="indie-modal-title" class="text-sm font-bold text-white tracking-wide">Indie &bull; Today's Forecast</span>
+                    <span id="indie-status-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-teal-300 border border-slate-700">Ready</span>
                     <span id="indie-sim-badge" class="hidden text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">Simulated</span>
                 </div>
-                <button onclick="closeIndieBriefing()" id="indie-close-btn" title="Close" aria-label="Close Indie Forecast" class="tv-focus w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 flex items-center justify-center transition-colors cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="cycleIndieOutfit()" id="indie-outfit-btn" title="Switch Indie's Outfit" aria-label="Switch Indie's Outfit" class="tv-focus px-2.5 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 hover:text-white text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border border-slate-700">
+                        <i class="fa-solid fa-shirt text-[10px]"></i>
+                        <span id="indie-outfit-label">Cozy Knit</span>
+                    </button>
+                    <button onclick="toggleIndieSettings()" id="indie-settings-btn" title="Voice Settings" aria-label="Voice Settings" class="tv-focus w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+                        <i class="fa-solid fa-sliders text-xs"></i>
+                    </button>
+                    <button onclick="closeIndieBriefing()" id="indie-close-btn" title="Close" aria-label="Close Indie Forecast" class="tv-focus w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 flex items-center justify-center transition-colors cursor-pointer">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
             </div>
-            <div id="indie-presenter-mount" class="p-3 sm:p-4 overflow-y-auto"></div>
-        </div>
+
+            <!-- Collapsible Voice Settings -->
+            <div id="indie-settings-panel" class="hidden px-4 py-3 bg-slate-950/90 border-b border-slate-800 space-y-2 text-xs">
+                <div class="grid grid-cols-2 gap-4">
+                    <label class="flex flex-col gap-1 text-[11px] text-slate-400">
+                        <span>Speed: <strong id="indie-rate-label" class="text-teal-300 font-mono">0.96x</strong></span>
+                        <input id="indie-rate-input" type="range" min="0.80" max="1.20" step="0.05" value="0.96" oninput="onIndieVoicePrefsChange()" class="accent-teal-400 cursor-pointer" />
+                    </label>
+                    <label class="flex flex-col gap-1 text-[11px] text-slate-400">
+                        <span>Pitch: <strong id="indie-pitch-label" class="text-teal-300 font-mono">1.00</strong></span>
+                        <input id="indie-pitch-input" type="range" min="0.85" max="1.20" step="0.02" value="1.00" oninput="onIndieVoicePrefsChange()" class="accent-teal-400 cursor-pointer" />
+                    </label>
+                </div>
+            </div>
+
+            <div id="indie-presenter-mount" style="--indie-accent: #2dd4bf; --indie-accent-strong: #0d9488; --indie-border: rgba(51, 65, 85, 0.8); --indie-radius: 0px;"></div>
+        </aside>
     </div>
 
     
@@ -3192,6 +3218,34 @@
             return `${introLine} ${weatherSummary} ${windowPhrase} ${quipLine} ${closingLine}`.replace(/\s+/g, ' ').trim();
         }
 
+        const OUTFIT_LABELS = {
+            rashguard: 'Surf Rashguard',
+            cozy: 'Cozy Knit',
+            skort: 'Skort & Knit',
+            shorts: 'Sport Shorts',
+            rainy: 'Rainy Day'
+        };
+
+        function updateTopBarStatus(isSpeaking) {
+            const dot = document.getElementById('indie-onair-dot');
+            const pill = document.getElementById('indie-status-pill');
+            if (dot) {
+                dot.className = isSpeaking
+                    ? 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse'
+                    : 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+            }
+            if (pill) {
+                pill.textContent = isSpeaking ? 'On Air' : 'Ready';
+            }
+        }
+
+        function updateOutfitLabel(outfitKey) {
+            const label = document.getElementById('indie-outfit-label');
+            if (label) {
+                label.textContent = OUTFIT_LABELS[outfitKey] || outfitKey;
+            }
+        }
+
         function ensureIndiePresenter() {
             if (indiePresenterInstance) return indiePresenterInstance;
             indiePresenterInstance = createIndiePresenter('#indie-presenter-mount', {
@@ -3206,6 +3260,13 @@
                 pitch: 1.0,
                 showCaptions: true
             });
+            indiePresenterInstance.addEventListener('indie:play', () => updateTopBarStatus(true));
+            indiePresenterInstance.addEventListener('indie:end', () => updateTopBarStatus(false));
+            indiePresenterInstance.addEventListener('indie:outfit-change', (e) => {
+                if (e.detail?.outfit) updateOutfitLabel(e.detail.outfit);
+            });
+            updateTopBarStatus(false);
+            updateOutfitLabel('cozy');
             return indiePresenterInstance;
         }
 
@@ -3232,6 +3293,8 @@
             const simBadge = document.getElementById('indie-sim-badge');
             if (simBadge) simBadge.classList.toggle('hidden', !simState.enabled);
 
+            updateOutfitLabel(outfit);
+
             presenter.setConfig({
                 outfits: FAMILY_OUTFITS,
                 outfit,
@@ -3257,6 +3320,30 @@
 
         window.syncIndiePresenter = syncIndiePresenter;
 
+        window.cycleIndieOutfit = function() {
+            const presenter = ensureIndiePresenter();
+            presenter.cycleOutfit();
+        };
+
+        window.toggleIndieSettings = function() {
+            const panel = document.getElementById('indie-settings-panel');
+            if (panel) panel.classList.toggle('hidden');
+        };
+
+        window.onIndieVoicePrefsChange = function() {
+            const rateInput = document.getElementById('indie-rate-input');
+            const pitchInput = document.getElementById('indie-pitch-input');
+            const rateLabel = document.getElementById('indie-rate-label');
+            const pitchLabel = document.getElementById('indie-pitch-label');
+            const rate = rateInput ? parseFloat(rateInput.value) : 0.96;
+            const pitch = pitchInput ? parseFloat(pitchInput.value) : 1.0;
+            if (rateLabel) rateLabel.textContent = `${rate.toFixed(2)}x`;
+            if (pitchLabel) pitchLabel.textContent = pitch.toFixed(2);
+            if (indiePresenterInstance) {
+                indiePresenterInstance.setConfig({ rate, pitch });
+            }
+        };
+
         window.openIndieBriefing = function(autoSpeak = true) {
             const modal = document.getElementById('indie-modal');
             if (!modal) return;
@@ -3273,6 +3360,7 @@
             if (indiePresenterInstance) {
                 indiePresenterInstance.stop();
             }
+            updateTopBarStatus(false);
         };
 
         document.addEventListener('keydown', (e) => {
