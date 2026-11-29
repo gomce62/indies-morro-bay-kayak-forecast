@@ -3053,7 +3053,11 @@
     <script type="module">
         import { createIndiePresenter } from 'https://gomce62.github.io/indie-avatar/src/indie-presenter.js';
 
-        const FAMILY_OUTFITS = ['rashguard', 'cozy', 'skort', 'shorts', 'rainy'];
+        const NIGHT_STUDIO_OUTFITS = ['cozy', 'cool_fleece', 'cool_cardi'];
+        const DAY_COOL_OUTFITS = ['cozy', 'cool_fleece', 'cool_cardi', 'skort'];
+        const DAY_WARM_OUTFITS = ['rashguard', 'shorts', 'skort', 'cozy'];
+        const RAINY_OUTFITS = ['rainy'];
+        const FAMILY_OUTFITS = NIGHT_STUDIO_OUTFITS;
         const INDIE_BACKGROUNDS = {
             day: 'https://gomce62.github.io/indie-avatar/assets/bg_morro_bay.jpg',
             rainy: 'https://gomce62.github.io/indie-avatar/assets/bg_morro_bay_rainy.jpg',
@@ -3081,15 +3085,27 @@
 
         function pickFamilyIndieOutfit({ isNight, isRaining, airTempF, windMph }) {
             if (isNight) {
-                return pickIndieLine(['cozy', 'skort'], 'indie_family_night_outfit');
+                return {
+                    outfits: NIGHT_STUDIO_OUTFITS,
+                    outfit: pickIndieLine(NIGHT_STUDIO_OUTFITS, 'indie_family_night_outfit')
+                };
             }
             if (isRaining) {
-                return 'rainy';
+                return {
+                    outfits: RAINY_OUTFITS,
+                    outfit: 'rainy'
+                };
             }
             if (airTempF < 60 || windMph >= 12) {
-                return pickIndieLine(['cozy', 'skort'], 'indie_family_cool_outfit');
+                return {
+                    outfits: DAY_COOL_OUTFITS,
+                    outfit: pickIndieLine(DAY_COOL_OUTFITS, 'indie_family_cool_outfit')
+                };
             }
-            return pickIndieLine(['rashguard', 'shorts', 'skort', 'cozy'], 'indie_family_day_outfit');
+            return {
+                outfits: DAY_WARM_OUTFITS,
+                outfit: pickIndieLine(DAY_WARM_OUTFITS, 'indie_family_day_outfit')
+            };
         }
 
         function buildFamilyBriefingScript() {
@@ -3249,6 +3265,8 @@
         const OUTFIT_LABELS = {
             rashguard: 'Surf Rashguard',
             cozy: 'Cozy Knit',
+            cool_fleece: 'Teal Quarter-Zip',
+            cool_cardi: 'Coastal Cardigan',
             skort: 'Skort & Knit',
             shorts: 'Sport Shorts',
             rainy: 'Rainy Day'
@@ -3370,7 +3388,7 @@
             const waterTempF = Math.round(parseFloat(getActiveWaterTempStr()) || 59);
             const isNight = !liveTide.isDaylight;
 
-            const outfit = pickFamilyIndieOutfit({
+            const { outfits, outfit } = pickFamilyIndieOutfit({
                 isNight,
                 isRaining: activeRain.isRaining,
                 airTempF,
@@ -3384,7 +3402,7 @@
             updateOutfitLabel(outfit);
 
             presenter.setConfig({
-                outfits: FAMILY_OUTFITS,
+                outfits,
                 outfit,
                 mode: 'auto',
                 locationName: 'Morro Bay',
