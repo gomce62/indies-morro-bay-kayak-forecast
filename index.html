@@ -3079,6 +3079,15 @@
             return true;
         }
 
+        function smoothSpeechText(text) {
+            if (!text || typeof text !== 'string') return '';
+            return text
+                .replace(/\b(Good (?:morning|afternoon|evening)),\s+/gi, '$1 ')
+                .replace(/,\s+(kayakers|everyone|folks|friends|Morro Bay(?:\s+kayakers)?)(?=[!?.]|$)/gi, ' $1')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
         async function fetchIndieDynamicLines(ctx) {
             if (!INDIE_AI_ENABLED) return null;
             const controller = new AbortController();
@@ -3092,13 +3101,13 @@
                 const prompt = [
                     'Return ONLY valid JSON with keys: intro, midQuip, quip, closing.',
                     'Persona: Indie, an upbeat, charismatic, fun TV weather presenter.',
-                    'Strict rules: 100% family-friendly (G-rated for all ages). Zero flirty or suggestive remarks. Never mention Chris or wetsuits. Address the audience as "kayakers" (never "paddlers").',
+                    'Strict rules: 100% family-friendly (G-rated for all ages). Zero flirty or suggestive remarks. Never mention Chris or wetsuits. Address the audience as "kayakers" (never "paddlers"). Write in smooth, natural spoken broadcast phrasing without excessive commas or trailing ", kayakers" pauses.',
                     `Greeting: "${ctx.timeGreeting}". Setting: ${setting}.`,
                     `Context (for tone only—do NOT repeat exact numbers or ramp names): ${ctx.airTemp}, ${ctx.skyCondition}, winds ${ctx.windNow}, water ${ctx.waterTemp}, tide ${ctx.tideDirection}.`,
                     'intro: 1 short, cheerful greeting sentence ONLY (no temperatures, wind speeds, sky conditions, or launch spots) that MUST include "I\'m Indie, your Morro Bay Alta Court weather girl".',
                     'midQuip: 1 quick, funny, clean one-liner reacting to the bay mood (do NOT repeat exact degree numbers, wind speeds, or launch ramp names).',
                     'quip: 1 short lighthearted, clean wildlife/kayak tip or joke (e.g., sea otters, pelicans, hot cocoa, extra fleece—do NOT mention tide direction, sunset, or launch ramp names).',
-                    'closing: 1 warm, encouraging sign-off for kayakers.'
+                    'closing: 1 short, warm sign-off sentence for kayakers (avoid chaining multiple commas).'
                 ].join(' ');
                 const seed = Math.floor(Math.random() * 1000000);
                 const url = `https://text.pollinations.ai/${encodeURIComponent(prompt)}?json=true&seed=${seed}`;
@@ -3113,16 +3122,16 @@
                 const hasWeatherNumbers = (s) => /\b\d+(\.\d+)?\s*(degrees|°|mph|miles per hour)\b/i.test(s);
                 const hasSiteOrTide = (s) => /\b(state park|public launch|coleman park|rising tide|outgoing tide|tide is)\b/i.test(s);
                 if (isFamilySafeAiLine(data.intro) && /\bIndie\b/i.test(data.intro) && !hasWeatherNumbers(data.intro)) {
-                    clean.intro = data.intro.trim().replace(/^(Good (?:morning|afternoon|evening)),\s+/i, '$1 ');
+                    clean.intro = smoothSpeechText(data.intro);
                 }
                 if (isFamilySafeAiLine(data.midQuip) && !hasWeatherNumbers(data.midQuip) && !hasSiteOrTide(data.midQuip)) {
-                    clean.midQuip = data.midQuip.trim();
+                    clean.midQuip = smoothSpeechText(data.midQuip);
                 }
                 if (isFamilySafeAiLine(data.quip) && !hasWeatherNumbers(data.quip) && !hasSiteOrTide(data.quip)) {
-                    clean.quip = data.quip.trim();
+                    clean.quip = smoothSpeechText(data.quip);
                 }
                 if (isFamilySafeAiLine(data.closing)) {
-                    clean.closing = data.closing.trim();
+                    clean.closing = smoothSpeechText(data.closing);
                 }
                 if (!clean.intro && !clean.closing) return null;
                 return clean;
@@ -3409,7 +3418,7 @@
 
             const midQuipLine = (aiLines && aiLines.midQuip) || pickIndieLine(midHumorQuips, 'indie_family_mid_quip');
 
-            return `${introLine} ${weatherSummary} ${midQuipLine} ${windowPhrase} ${quipLine} ${closingLine}`.replace(/\s+/g, ' ').trim();
+            return smoothSpeechText(`${introLine} ${weatherSummary} ${midQuipLine} ${windowPhrase} ${quipLine} ${closingLine}`);
         }
 
         function updateTopBarStatus(isSpeaking) {
