@@ -1430,7 +1430,8 @@
                 let rainyHour = null;
                 for (const h of overlapping) {
                     if (h.precipProb > maxProb) maxProb = h.precipProb;
-                    if (h.precipMm > 0 || isRainWeatherCode(h.weatherCode) || h.precipProb >= 50 || isRainText(h.shortForecast)) {
+                    const isLikelyRainText = isRainText(h.shortForecast) && !/\b(slight\s+chance|chance)\b/i.test(h.shortForecast || '');
+                    if (h.precipMm > 0 || isRainWeatherCode(h.weatherCode) || h.precipProb >= 50 || isLikelyRainText) {
                         rainyHour = h;
                     }
                 }
@@ -1746,7 +1747,8 @@
 
             // CASE 2: RAINING NOW OR RAIN FORECAST DURING LAUNCH WINDOW
             if (rainCheck.isRainy) {
-                const isLiveRain = (tideSimMode === 'live' && dayIdx === 0) || simState.enabled;
+                const activeRainNow = getActiveRainState();
+                const isLiveRain = (tideSimMode === 'live' && dayIdx === 0 && activeRainNow.isRaining) || simState.enabled;
                 const nextDry = findNextDryDaylightWindow(dayIdx, startMins, currentSite);
                 const nextDayObj = nextDry.dayObj || forecastDays[1] || forecastDays[0];
                 const nextDayLabel = nextDry.dayIdx === 0 ? 'Later Today' : (nextDry.dayIdx === 1 ? `Tomorrow (${nextDayObj.date})` : `${nextDayObj.day} (${nextDayObj.date})`);
