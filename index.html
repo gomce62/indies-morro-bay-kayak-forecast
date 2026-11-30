@@ -3078,7 +3078,7 @@
 
         function isFamilySafeAiLine(text) {
             if (!text || typeof text !== 'string') return false;
-            const blocked = /\b(chris|chris's|wetsuit|flirt|flirty|sexy|date|dating|boyfriend|girlfriend|bikini|swimsuit|lingerie|wine|beer|cocktail|booze|drunk|hangover|babe|honey|darling|kiss|romance|romantic|seductive|looking\s+hot|hot\s+body|hot\s+guy|hot\s+girl)\b/i;
+            const blocked = /\b(wetsuit|flirt|flirty|sexy|date|dating|boyfriend|girlfriend|bikini|swimsuit|lingerie|wine|beer|cocktail|booze|drunk|hangover|babe|honey|darling|kiss|romance|romantic|seductive|looking\s+hot|hot\s+body|hot\s+guy|hot\s+girl)\b/i;
             if (blocked.test(text)) return false;
             if (/after\s+you\s+get\s+out\s+of\s+the\s+water/i.test(text)) return false;
             return true;
@@ -3104,15 +3104,18 @@
                     : (ctx.isRaining
                         ? 'reporting in the rain by Morro Bay (staying dry ashore today)'
                         : 'reporting live from Morro Bay shore for kayakers');
+                const redKayakInstruction = ctx.mentionRedKayak
+                    ? 'quip: 1 short, cheerful sentence casually mentioning that you already put Chris\'s red kayak in the water behind you (do NOT mention tide direction, sunset, or launch ramp names).'
+                    : 'quip: 1 short lighthearted, clean wildlife/kayak tip or joke (e.g., sea otters, pelicans, hot cocoa, extra fleece—do NOT mention tide direction, sunset, launch ramp names, or Chris).';
                 const prompt = [
                     'Return ONLY valid JSON with keys: intro, midQuip, quip, closing.',
                     'Persona: Indie, an upbeat, charismatic, fun TV weather presenter.',
-                    'Strict rules: 100% family-friendly (G-rated for all ages). Zero flirty or suggestive remarks. Never mention Chris or wetsuits. Address the audience as "kayakers" (never "paddlers"). Write in smooth, natural spoken broadcast phrasing without excessive commas or trailing ", kayakers" pauses.',
+                    'Strict rules: 100% family-friendly (G-rated for all ages). Zero flirty or suggestive remarks. Never mention wetsuits. Address the audience as "kayakers" (never "paddlers"). Write in smooth, natural spoken broadcast phrasing without excessive commas or trailing ", kayakers" pauses.',
                     `Greeting: "${ctx.timeGreeting}". Setting: ${setting}.`,
                     `Context (for tone only—do NOT repeat exact numbers or ramp names): ${ctx.airTemp}, ${ctx.skyCondition}, winds ${ctx.windNow}, water ${ctx.waterTemp}, tide ${ctx.tideDirection}.`,
                     'intro: 1 short, cheerful greeting sentence ONLY (no temperatures, wind speeds, sky conditions, or launch spots) that MUST include "I\'m Indie, your Morro Bay Alta Court weather girl".',
                     'midQuip: 1 quick, funny, clean one-liner reacting to the bay mood (do NOT repeat exact degree numbers, wind speeds, or launch ramp names).',
-                    'quip: 1 short lighthearted, clean wildlife/kayak tip or joke (e.g., sea otters, pelicans, hot cocoa, extra fleece—do NOT mention tide direction, sunset, or launch ramp names).',
+                    redKayakInstruction,
                     'closing: 1 short, warm sign-off sentence for kayakers (avoid chaining multiple commas).'
                 ].join(' ');
                 const seed = Math.floor(Math.random() * 1000000);
@@ -3390,12 +3393,14 @@
                         ? [
                             `It's a crisp morning on the bay—pack an extra fleece and a thermos of warm coffee or hot cocoa for the crew!`,
                             `Pro tip from the dock: even the harbor seals look chilly today, so layer up with a windbreaker before you launch!`,
-                            `Chilly air, happy kayakers! A warm fleece and a splash-proof jacket will keep you smiling all loop long.`
+                            `Chilly air, happy kayakers! A warm fleece and a splash-proof jacket will keep you smiling all loop long.`,
+                            `I've already put Chris's red kayak in the water behind me, so the bay is officially open for adventure!`
                         ]
                         : [
                             `Keep an eye out for sea otters floating like tiny furry potatoes—just remember to wave from 50 feet away!`,
                             `The pelicans are gliding in formation today, which is basically nature's way of saying it's a great day to be on the water!`,
-                            `Don't forget life jackets for everyone, plenty of water, and maybe a snack—paddling works up a serious appetite!`
+                            `Don't forget life jackets for everyone, plenty of water, and maybe a snack—paddling works up a serious appetite!`,
+                            `I've already put Chris's red kayak in the water behind me, so the bay is officially open for adventure!`
                         ]));
 
             const quipLine = (aiLines && aiLines.quip) || pickIndieLine(humorQuips, 'indie_family_quip');
@@ -3658,6 +3663,7 @@
                 const timeGreeting = nowMins < 12 * 60 ? 'Good morning' : (nowMins < 17 * 60 ? 'Good afternoon' : 'Good evening');
                 const todayPlan = getTodayOptimalWindow(today, liveTide.direction === 'Rising');
                 const isAfterDark = todayPlan.isAfterDarkToday || !liveTide.isDaylight;
+                const hasRedKayakBg = !isAfterDark && !activeRain.isRaining;
                 const aiLines = await fetchIndieDynamicLines({
                     timeGreeting,
                     airTemp: (document.getElementById('telemetry-airtemp')?.innerText || `${today.high}°F`).replace('°F', ' degrees'),
@@ -3667,6 +3673,8 @@
                     tideDirection: liveTide.direction,
                     isRaining: activeRain.isRaining,
                     isAfterDark,
+                    hasRedKayakBg,
+                    mentionRedKayak: hasRedKayakBg && Math.random() < 0.35,
                     recommendedSite: liveTide.direction === 'Rising' ? 'State Park Launch Ramp or Public Launch Ramp' : 'Coleman Park'
                 });
                 if (aiLines) {
