@@ -3088,7 +3088,8 @@
             if (!text || typeof text !== 'string') return '';
             return text
                 .replace(/\b(Good (?:morning|afternoon|evening)),\s+/gi, '$1 ')
-                .replace(/,\s+(kayakers|everyone|folks|friends|Morro Bay(?:\s+kayakers)?)(?=[!?.]|$)/gi, ' $1')
+                .replace(/,\s+(kayakers|everyone|folks|friends|Morro Bay(?:\s+kayakers)?)(?=[,!?.\s]|$)/gi, ' $1')
+                .replace(/\s*—\s*/g, ', ')
                 .replace(/\s+/g, ' ')
                 .trim();
         }
@@ -3280,14 +3281,14 @@
             const isLateAfternoonOrDark = isAfterDark || nowMins >= 16 * 60;
             if (today && typeof today.high === 'number' && typeof today.low === 'number') {
                 highLowClause = isLateAfternoonOrDark
-                    ? `Earlier today the high reached ${today.high} with an overnight low near ${today.low}, and `
-                    : `Today's high will reach ${today.high} with a low near ${today.low}, and `;
+                    ? `Earlier today the high reached ${today.high} degrees with an overnight low near ${today.low}, and `
+                    : `Today's high will reach ${today.high} degrees with a low near ${today.low}, and `;
             }
             const tideSentence = highLowClause
                 ? `${highLowClause}${tidePhrase}.`
                 : `${tidePhrase.charAt(0).toUpperCase()}${tidePhrase.slice(1)}.`;
 
-            const weatherSummary = `Right now it's ${airTemp} ${skyCondition} with ${windPhrase}, and bay water is around ${waterTemp}. ${tideSentence}`.replace(/\s+/g, ' ').trim();
+            const weatherSummary = `Right now it's ${airTemp} ${skyCondition} with ${windPhrase}, and the bay water is around ${waterTemp}. ${tideSentence}`.replace(/\s+/g, ' ').trim();
 
             let windowPhrase = '';
             const nextDayObj = forecastDays[Math.min(forecastDays.length - 1, activeDayIdx + 1)];
@@ -3314,9 +3315,15 @@
                     windowPhrase = `With rain falling on the bay, today's a great day to stay dry ashore. Your next dry daylight launch window is ${nextDayLabel} at ${formatMinutesToTime(nextDry.startMins)} from the State Park Launch Ramp or Public Launch Ramp on a rising tide.`;
                 }
             } else {
-                const roughNote = isHighWindOrWaves
-                    ? ` With ${Math.round(activeWindMph)} mile-per-hour winds and ${activeWaveFt.toFixed(1)} foot entrance waves, stick to the sheltered back bay and steer clear of the harbor mouth.`
-                    : '';
+                const roundedWaves = Math.round(activeWaveFt);
+                let roughNote = '';
+                if (activeWindMph >= 15 && activeWaveFt >= 6) {
+                    roughNote = ` With gusty ${Math.round(activeWindMph)} mile-per-hour winds and ${roundedWaves}-foot entrance waves, stick to the sheltered back bay and steer clear of the harbor mouth.`;
+                } else if (activeWaveFt >= 6) {
+                    roughNote = ` With entrance waves around ${roundedWaves} feet, stick to the sheltered back bay and steer clear of the harbor mouth.`;
+                } else if (activeWindMph >= 15) {
+                    roughNote = ` With gusty ${Math.round(activeWindMph)} mile-per-hour winds, stick to the sheltered back bay and steer clear of the harbor mouth.`;
+                }
                 const whenWord = simState.enabled ? 'then' : 'right now';
                 const minsToSunset = sun.sunsetMins - nowMins;
                 const isNearSunset = minsToSunset <= 150;
@@ -3330,11 +3337,11 @@
                 if (isNearSunset) {
                     if (isCurrentTideRising) {
                         departRec = nextTurnBeforeSunset
-                            ? `With the tide rising, the easiest launch ${whenWord} is the State Park Launch Ramp, or the Public Launch Ramp on the Embarcadero for a shorter loop. Plan to head back as the tide peaks around ${nextTideTurn.time} so you're safely ashore before the ${sun.sunsetStr} sunset.`
-                            : `With the tide rising, the easiest launch ${whenWord} is the State Park Launch Ramp, or the Public Launch Ramp on the Embarcadero for a shorter loop—just keep an eye on the clock and head back before the ${sun.sunsetStr} sunset.`;
+                            ? `With the tide rising, the easiest launch ${whenWord} is the State Park Launch Ramp, or the Public Launch Ramp on the Embarcadero for a shorter loop. Plan to head back as high tide peaks at ${nextTideTurn.time} so you're safely ashore before the ${sun.sunsetStr} sunset.`
+                            : `With the tide rising, the easiest launch ${whenWord} is the State Park Launch Ramp, or the Public Launch Ramp on the Embarcadero for a shorter loop, and be sure to head back before the ${sun.sunsetStr} sunset.`;
                     } else {
                         departRec = nextTurnBeforeSunset
-                            ? `With the tide going out, Coleman Park is your top spot ${whenWord} so the outgoing current gives you an easy ride back. Aim to return before low tide turns around ${nextTideTurn.time} and ahead of the ${sun.sunsetStr} sunset.`
+                            ? `With the tide going out, Coleman Park is your top spot ${whenWord} so the outgoing current gives you an easy ride back. Aim to return before low tide turns at ${nextTideTurn.time} and ahead of the ${sun.sunsetStr} sunset.`
                             : `With the tide going out, Coleman Park is your top spot ${whenWord} so the outgoing current helps carry you back before the ${sun.sunsetStr} sunset.`;
                     }
                 } else if (minsToTurn !== null && minsToTurn < 45) {
@@ -3353,14 +3360,14 @@
                     if (isCurrentTideRising) {
                         departRec = `With the tide rising, the best place to launch ${whenWord} is the State Park Launch Ramp, or the Public Launch Ramp on the Embarcadero for a shorter loop.`;
                         if (nextTurnBeforeSunset) {
-                            timingFollowup = ` Plan to ride the incoming current and head back before high tide turns around ${nextTideTurn.time}.`;
+                            timingFollowup = ` Plan to ride the incoming current and head back before high tide peaks at ${nextTideTurn.time}.`;
                         } else if (!todayPlan.isNextDay && !todayPlan.isLaterToday && spokenWindow.includes('now to ')) {
                             timingFollowup = ` That favorable rising-tide window runs through ${spokenWindow.split('now to ')[1]}.`;
                         }
                     } else {
                         departRec = `With the tide going out, Coleman Park is your top spot ${whenWord} so the outgoing current gives you a smooth ride back.`;
                         if (nextTurnBeforeSunset) {
-                            timingFollowup = ` Plan to wrap up your loop before low tide turns around ${nextTideTurn.time}.`;
+                            timingFollowup = ` Plan to wrap up your loop before low tide turns at ${nextTideTurn.time}.`;
                         }
                     }
                 }
